@@ -1,0 +1,51 @@
+import requests
+from rich.table import Table
+from rich.panel import Panel
+from rich.console import Console
+from rich.progress import *
+from time import sleep
+from pyfiglet import figlet_format
+
+
+
+
+city = input("Enter City_Name: ")
+
+for i in track(range(100)):
+    sleep(0.02)
+title = figlet_format("Weather")
+Console().print(
+    Panel.fit(
+    title,
+    border_style="blue",
+    title="Welcome"                          
+    ))
+url = f"https://wttr.in/{city}?format=j1"
+response = requests.get(url)
+
+if response.status_code == 200:
+    data = response.json()
+    current = data["current_condition"][0]
+
+
+    table = Table(title="Weather_Report-{city}", show_lines=True)
+
+
+
+    table.add_column("Information", style="cyan", justify="center")
+    table.add_column("Value", style="cyan", justify="center")
+    table.add_column("Degree", style="cyan", justify="center")
+    table.add_row("City:", city)
+    table.add_row("Temperature:", current["temp_C"], "^C")
+    table.add_row("Feels Like:", current["FeelsLikeC"], "^C")
+    table.add_row("Humidity:", current["humidity"], "%")
+    table.add_row("Wind Speed:", current["windspeedKmph"], "Km/h")
+    table.add_row("Pressure:", current["pressure"], "hpa")
+    table.add_row("Visibility:", current["visibility"], "km")
+    table.add_row("Weather:", current["weatherDesc"][0]["value"])
+
+    Console().print(table)
+   
+else:
+    print("Falild to get weather data.")
+
